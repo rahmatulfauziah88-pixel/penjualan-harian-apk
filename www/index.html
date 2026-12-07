@@ -82,7 +82,7 @@ h2{font-size:.95rem;font-weight:600;margin:0 0 6px;color:var(--mute)}
     {k:"pangsit",n:"Mie jebew pangsit",p:10000,c:"#FFF1D6"},
     {k:"piscok",n:"Piscok",p:5000,c:"#EEE9FB"},
     {k:"esteh",n:"Esteh",p:3000,c:"#E6F4EA"},
-    {k:"cibay",n:"Cibay",p:5000,c:"#FCE8D5"}
+    {k:"cibay",n:"Cibay",d:"isi 4",p:5000,c:"#FCE8D5"}
   ];
   var KEY="penjualan-harian-v1",data={},cur=today(),armed=false;
   var $=function(i){return document.getElementById(i)};
@@ -121,7 +121,7 @@ h2{font-size:.95rem;font-weight:600;margin:0 0 6px;color:var(--mute)}
     $("menu").innerHTML=MENU.map(function(m){
       var e=d[m.k],q=e?e.q:0,price=e?e.p:m.p;
       return '<div class="row" data-a="'+m.k+'"><i class="dot" style="background:'+m.c+'">'+m.n.charAt(0)+'</i>'+
-        '<div class="nm"><b>'+m.n+'</b><span>'+rp(m.p)+(q?' &middot; '+rp(q*price):'')+'</span></div>'+
+        '<div class="nm"><b>'+m.n+'</b><span>'+rp(m.p)+(m.d?' · '+m.d:'')+(q?' &middot; '+rp(q*price):'')+'</span></div>'+
         '<div class="qt"><button class="min" data-m="'+m.k+'" aria-label="Kurangi '+m.n+'">−</button><span class="q">'+q+'</span></div></div>';
     }).join("");
     var days=Object.keys(data).sort().reverse(),all=0;
