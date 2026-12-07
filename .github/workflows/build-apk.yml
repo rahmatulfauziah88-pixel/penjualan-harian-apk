@@ -29,6 +29,12 @@ jobs:
         run: npx cap add android
       - name: Sync web app
         run: npx cap sync android
+      - name: Configure stable debug signing
+        run: |
+          mkdir -p "$HOME/.android"
+          cp android-debug.keystore "$HOME/.android/debug.keystore"
+      - name: Set increasing Android version code
+        run: sed -i "s/versionCode 1/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - name: Upload APK
