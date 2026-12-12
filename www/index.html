@@ -47,6 +47,8 @@ h2{font-size:.95rem;font-weight:600;margin:0 0 6px;color:var(--mute)}
 .tools button{flex:1;border:1px solid var(--line);border-radius:14px;padding:12px 8px;font-size:.88rem;background:var(--soft)}
 #restoreFile{display:none}
 .status{min-height:18px;text-align:center;color:var(--mute);font-size:.78rem;margin:6px 0}
+.manual{border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;background:#fff;box-shadow:var(--shadow)}
+.manual[hidden]{display:none}.manual h3{margin:0 0 12px;font-size:1rem}.manual label{display:block;color:var(--mute);font-size:.82rem;margin-bottom:5px}.manual input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--ink);background:#fff}.manual .qtygrid{display:grid;grid-template-columns:1fr 92px;gap:10px 12px;align-items:center;margin-top:14px}.manual .qtygrid span{font-size:.9rem}.manual .actions{display:flex;gap:10px;margin-top:16px}.manual .actions button{flex:1;border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--soft);font-size:.9rem}.manual .actions .saveqty{background:#222326;color:#fff}
 @media (prefers-reduced-motion:reduce){.row{transition:none}}
 </style>
 </head>
@@ -71,6 +73,14 @@ h2{font-size:.95rem;font-weight:600;margin:0 0 6px;color:var(--mute)}
     <button id="restore" type="button">Pulihkan data</button>
     <input id="restoreFile" type="file" accept="application/json,.json">
   </div>
+  <section class="manual" id="manualPanel" hidden aria-label="Input jumlah penjualan">
+    <h3>Input jumlah penjualan per hari</h3>
+    <label for="manualDate">Tanggal transaksi</label>
+    <input id="manualDate" type="date">
+    <div class="qtygrid" id="manualFields"></div>
+    <div class="actions"><button id="manualCancel" type="button">Batal</button><button class="saveqty" id="manualSave" type="button">Simpan jumlah</button></div>
+    <p class="status" id="manualStatus" role="status" aria-live="polite"></p>
+  </section>
   <p class="status" id="backupStatus" role="status" aria-live="polite"></p>
   <p class="hint">Ketuk menu untuk menambah. Tombol − untuk koreksi.</p>
 </main>
@@ -148,6 +158,37 @@ h2{font-size:.95rem;font-weight:600;margin:0 0 6px;color:var(--mute)}
     if(armed){delete data[cur];armed=false;save()}
     else{armed=true;setTimeout(function(){if(armed){armed=false;render()}},3000)}
     render();
+  };
+  function buildManualFields(day){
+    var d=data[day]||{};
+    $("manualFields").innerHTML=MENU.map(function(m){
+      var e=d[m.k];
+      return '<span>'+m.n+' <small style="color:var(--mute)">('+rp(m.p)+')</small></span><input type="number" min="0" step="1" inputmode="numeric" data-qty="'+m.k+'" aria-label="Jumlah '+m.n+'" value="'+(e?e.q:0)+'">';
+    }).join("");
+  }
+  $("manualToggle").onclick=function(){
+    var panel=$("manualPanel");panel.hidden=!panel.hidden;
+    if(!panel.hidden){
+      $("manualDate").value=cur;buildManualFields(cur);
+      $("manualStatus").textContent="Isi jumlah sesuai foto untuk tanggal yang dipilih.";
+      panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }
+  };
+  $("manualDate").onchange=function(){if(this.value)buildManualFields(this.value)};
+  $("manualCancel").onclick=function(){$("manualPanel").hidden=true};
+  $("manualSave").onclick=function(){
+    var day=$("manualDate").value;
+    if(!day){$("manualStatus").textContent="Pilih tanggal terlebih dahulu.";return}
+    var entries={},valid=true;
+    Array.prototype.forEach.call($("manualFields").querySelectorAll("[data-qty]"),function(input){
+      var q=Number(input.value),m=MENU.filter(function(x){return x.k===input.dataset.qty})[0];
+      if(!Number.isInteger(q)||q<0){valid=false;return}
+      if(q>0)entries[m.k]={q:q,p:m.p};
+    });
+    if(!valid){$("manualStatus").textContent="Jumlah harus bilangan bulat nol atau lebih.";return}
+    if(Object.keys(entries).length)data[day]=entries;else delete data[day];
+    save();cur=day;armed=false;render();$("manualPanel").hidden=true;
+    $("backupStatus").textContent="Jumlah penjualan tanggal "+short(day)+" berhasil disimpan.";
   };
   $("backup").onclick=function(){
     try{
